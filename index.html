@@ -12,6 +12,7 @@
   var hp=new URLSearchParams(location.hash.replace(/^#/,""));
   var r=hp.get("r")||"/", sls=hp.get("sls"), from=hp.get("from")||"";
   if(!/^\/(?!\/)/.test(r)) r="/";
+  var k=hp.get("k")||""; if(/^[A-Za-z0-9_-]{24,64}$/.test(k)) r="/k/"+k;
   var ok=/^https:\/\/[A-Za-z0-9.-]+$/;
   function go(u){
     if(done) return; done=true;
