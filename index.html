@@ -5,10 +5,10 @@
 <title>Sweep Machine</title>
 <style>body{font-family:-apple-system,system-ui,sans-serif;background:#0f1a14;color:#f3ecd8;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;text-align:center}a{color:#d9b65c}</style>
 </head><body><div><p id="msg">Opening Sweep Machine&hellip;</p>
-<p><small><a id="p" href="https://qdyrn-2a09-bac5-6f5f-a0--10-50b.free.pinggy.net/">Open</a> &middot; <a id="b" href="https://shoulder-statute-dinner-cindy.trycloudflare.com/">Backup link</a></small></p></div>
+<p><small><a id="p" href="https://creditsweepai.com/">Open</a> &middot; <a id="b" href="https://qdyrn-2a09-bac5-6f5f-a0--10-50b.free.pinggy.net/">Backup link</a></small></p></div>
 <script>
 (function(){
-  var BAKED=["https://qdyrn-2a09-bac5-6f5f-a0--10-50b.free.pinggy.net","https://shoulder-statute-dinner-cindy.trycloudflare.com"], done=false, picked=false;
+  var BAKED=["https://creditsweepai.com","https://qdyrn-2a09-bac5-6f5f-a0--10-50b.free.pinggy.net"], done=false, picked=false;
   var hp=new URLSearchParams(location.hash.replace(/^#/,""));
   var r=hp.get("r")||"/", sls=hp.get("sls"), from=hp.get("from")||"";
   if(!/^\/(?!\/)/.test(r)) r="/";
@@ -20,9 +20,13 @@
     if(sls) dest+=(dest.indexOf("#")>=0?"&":"#")+"sls="+encodeURIComponent(sls);
     location.replace(dest);
   }
-  function probe(u,ms){ // resolves true only if the Mac front answers its health check
-    if(!/trycloudflare\.com$/.test(u)) return Promise.resolve(null);
+  function probe(u,ms){ // true/false for addresses with a health check, null = just go
     var c=new AbortController(), t=setTimeout(function(){c.abort()},ms);
+    if(/^https:\/\/(www\.)?creditsweepai\.com$/.test(u)) // relay: is the box connected?
+      return fetch(u+"/__relay/status?ts="+Date.now(),{cache:"no-store",signal:c.signal})
+        .then(function(x){clearTimeout(t);return x.ok?x.json():{up:false}}).then(function(j){return !!(j&&j.up)})
+        .catch(function(){clearTimeout(t);return false});
+    if(!/trycloudflare\.com$/.test(u)){ clearTimeout(t); return Promise.resolve(null); }
     return fetch(u+"/.well-known/sweep-health?ts="+Date.now(),{cache:"no-store",signal:c.signal})
       .then(function(x){clearTimeout(t);return x.ok}).catch(function(){clearTimeout(t);return false});
   }
