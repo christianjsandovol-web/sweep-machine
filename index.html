@@ -2,23 +2,49 @@
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="refresh" content="8;url=https://myqej-2a09-bac5-6f5f-2828--400-6f.free.pinggy.net/">
 <title>Sweep Machine</title>
 <style>body{font-family:-apple-system,system-ui,sans-serif;background:#0f1a14;color:#f3ecd8;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;text-align:center}a{color:#d9b65c}</style>
-</head><body><div><p>Opening Sweep Machine&hellip;</p>
-<p><small><a id="p" href="https://myqej-2a09-bac5-6f5f-2828--400-6f.free.pinggy.net/">Open</a> &middot; <a id="b" href="https://nsugv-2a09-bac5-6f5f-2828--400-6f.run.pinggy-free.link/">Backup link</a></small></p></div>
+</head><body><div><p id="msg">Opening Sweep Machine&hellip;</p>
+<p><small><a id="p" href="https://myqej-2a09-bac5-6f5f-2828--400-6f.free.pinggy.net/">Open</a> &middot; <a id="b" href="https://myqej-2a09-bac5-6f5f-2828--400-6f.free.pinggy.net/">Backup link</a></small></p></div>
 <script>
 (function(){
-  var fallback="https://myqej-2a09-bac5-6f5f-2828--400-6f.free.pinggy.net", done=false;
-  function go(u){ if(done) return; done=true; location.replace(u.replace(/\/$/,"")+"/"); }
-  // Read the newest URL straight from the repo API (not cached like Pages).
-  var t=setTimeout(function(){go(fallback)},2500);
+  var BAKED=["https://myqej-2a09-bac5-6f5f-2828--400-6f.free.pinggy.net","https://myqej-2a09-bac5-6f5f-2828--400-6f.free.pinggy.net"], done=false, picked=false;
+  var hp=new URLSearchParams(location.hash.replace(/^#/,""));
+  var r=hp.get("r")||"/", sls=hp.get("sls"), from=hp.get("from")||"";
+  if(!/^\/(?!\/)/.test(r)) r="/";
+  var ok=/^https:\/\/[A-Za-z0-9.-]+$/;
+  function go(u){
+    if(done) return; done=true;
+    var dest=u.replace(/\/$/,"")+r;
+    if(sls) dest+=(dest.indexOf("#")>=0?"&":"#")+"sls="+encodeURIComponent(sls);
+    location.replace(dest);
+  }
+  function probe(u,ms){ // resolves true only if the Mac front answers its health check
+    if(!/trycloudflare\.com$/.test(u)) return Promise.resolve(null);
+    var c=new AbortController(), t=setTimeout(function(){c.abort()},ms);
+    return fetch(u+"/.well-known/sweep-health?ts="+Date.now(),{cache:"no-store",signal:c.signal})
+      .then(function(x){clearTimeout(t);return x.ok}).catch(function(){clearTimeout(t);return false});
+  }
+  function pick(list){
+    if(picked) return; picked=true;
+    list=list.filter(function(u,i){return ok.test(u)&&list.indexOf(u)===i});
+    // a page that just failed on one address tries the others first
+    list.sort(function(a,b){return (a===from)-(b===from)});
+    var i=0;
+    (function next(){
+      if(i>=list.length){ document.getElementById("msg").textContent="Reconnecting… retrying in 5 seconds"; setTimeout(function(){location.reload()},5000); return; }
+      var u=list[i++];
+      probe(u,4000).then(function(res){ if(res===false) next(); else go(u); });
+    })();
+  }
+  var t=setTimeout(function(){pick(BAKED)},4000);
   fetch("https://api.github.com/repos/christianjsandovol-web/sweep-machine/contents/url.txt?ts="+Date.now(),
         {headers:{"Accept":"application/vnd.github.raw"},cache:"no-store"})
-   .then(function(r){return r.ok?r.text():""})
+   .then(function(x){return x.ok?x.text():""})
    .then(function(txt){
-     var u=(txt||"").split(/\r?\n/)[0].trim();
-     clearTimeout(t); go(/^https:\/\/[A-Za-z0-9.-]+$/.test(u)?u:fallback);
-   }).catch(function(){clearTimeout(t); go(fallback)});
+     clearTimeout(t); if(done) return;
+     var l=(txt||"").split(/\r?\n/).map(function(s){return s.trim()}).filter(Boolean);
+     pick(l.length?l.concat(BAKED):BAKED);
+   }).catch(function(){clearTimeout(t); pick(BAKED)});
 })();
 </script></body></html>
